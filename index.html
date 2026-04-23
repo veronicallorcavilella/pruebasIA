@@ -3,456 +3,813 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Mi Día — App Alzheimer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <title>Mi Día</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
       --crema: #FAF8F4;
-      --azul-bg: #D6EAF8;
-      --azul-icon: #2E86C1;
-      --azul-text: #1A5276;
-      --verde-bg: #D5F5E3;
-      --verde-icon: #1E8449;
-      --verde-text: #145A32;
-      --naranja-bg: #FDEBD0;
-      --naranja-icon: #D35400;
-      --naranja-text: #784212;
-      --reloj-bg: #EEF4FB;
-      --reloj-primary: #0D2E4E;
-      --reloj-secondary: #1B4A78;
-      --reloj-muted: #2C6FAC;
+      --azul-bg: #D6EAF8; --azul-icon: #2E86C1; --azul-text: #1A5276;
+      --verde-bg: #D5F5E3; --verde-icon: #1E8449; --verde-text: #145A32;
+      --naranja-bg: #FDEBD0; --naranja-icon: #D35400; --naranja-text: #784212;
+      --lila-bg: #EDE7F6; --lila-icon: #6A1B9A; --lila-text: #4A148C;
+      --reloj-bg: #EEF4FB; --reloj-primary: #0D2E4E; --reloj-secondary: #1B4A78; --reloj-muted: #2C6FAC;
     }
 
     html, body {
-      height: 100%;
-      background: #E8E4DC;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      height: 100%; background: #E0DDD6;
+      display: flex; align-items: center; justify-content: center;
       font-family: 'Nunito', sans-serif;
     }
 
-    /* ── Contenedor tipo móvil ── */
+    /* ─── Marco de móvil ─── */
     .phone {
-      width: 390px;
-      min-height: 780px;
+      width: 390px; min-height: 780px;
       background: var(--crema);
       border-radius: 40px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.1);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      padding: 48px 22px 36px;
-      gap: 16px;
-      position: relative;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.2), 0 4px 16px rgba(0,0,0,0.1);
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
     }
 
-    /* Barra de estado simulada */
+    /* ─── PANTALLAS ─── */
+    .screen { display: none; flex-direction: column; flex: 1; padding: 48px 22px 32px; gap: 14px; overflow-y: auto; }
+    .screen.active { display: flex; }
+
+    /* ─── STATUS BAR ─── */
     .status-bar {
-      position: absolute;
-      top: 14px;
-      left: 0; right: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 28px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--reloj-secondary);
-      opacity: 0.7;
+      position: absolute; top: 14px; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 28px; font-size: 12px; font-weight: 700;
+      color: var(--reloj-secondary); opacity: 0.65; z-index: 10; pointer-events: none;
     }
     .status-bar .notch {
-      width: 100px;
-      height: 20px;
-      background: #1a1a1a;
-      border-radius: 10px;
-      position: absolute;
-      left: 50%; transform: translateX(-50%);
-      top: -4px;
+      width: 90px; height: 18px; background: #1a1a1a;
+      border-radius: 10px; position: absolute; left: 50%; transform: translateX(-50%); top: -4px;
     }
 
-    /* ── Bloque Reloj ── */
+    /* ─── HOME ─── */
     .clock-card {
-      background: var(--reloj-bg);
-      border-radius: 24px;
-      padding: 22px 20px 18px;
-      text-align: center;
-      animation: fadeDown 0.5s ease both;
+      background: var(--reloj-bg); border-radius: 24px;
+      padding: 20px 20px 16px; text-align: center;
+      animation: fadeDown 0.4s ease both;
     }
+    .period-icon { font-size: 48px; line-height: 1; display: block; margin-bottom: 2px; animation: pulse 3s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+    .period-label { font-size: 26px; font-weight: 800; color: var(--reloj-secondary); }
+    .weekday { font-size: 19px; font-weight: 600; color: var(--reloj-muted); margin-top: 2px; }
+    .clock-time { font-size: 60px; font-weight: 800; color: var(--reloj-primary); letter-spacing: 2px; line-height: 1.1; margin-top: 4px; }
+    .clock-date { font-size: 14px; color: var(--reloj-muted); margin-top: 4px; font-weight: 600; }
 
-    .period-icon {
-      font-size: 52px;
-      line-height: 1;
-      margin-bottom: 4px;
-      display: block;
-      animation: pulse 3s ease-in-out infinite;
-    }
+    .greeting { font-size: 18px; color: #7A7065; text-align: center; font-weight: 700; animation: fadeDown 0.4s 0.1s ease both; }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .period-label {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--reloj-secondary);
-      letter-spacing: -0.5px;
-    }
-
-    .weekday {
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--reloj-muted);
-      margin-top: 2px;
-    }
-
-    .clock-time {
-      font-size: 64px;
-      font-weight: 800;
-      color: var(--reloj-primary);
-      letter-spacing: 2px;
-      line-height: 1.1;
-      margin-top: 6px;
-    }
-
-    .clock-date {
-      font-size: 15px;
-      color: var(--reloj-muted);
-      margin-top: 4px;
-      font-weight: 600;
-    }
-
-    /* ── Saludo ── */
-    .greeting {
-      font-size: 19px;
-      color: #7A7065;
-      text-align: center;
-      font-weight: 600;
-      animation: fadeDown 0.5s 0.1s ease both;
-    }
-
-    /* ── Botones grandes ── */
-    .btn-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-    }
+    .btn-list { display: flex; flex-direction: column; gap: 12px; }
 
     .big-btn {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      border: none;
-      border-radius: 22px;
-      padding: 18px 20px;
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      display: flex; align-items: center; gap: 16px;
+      border: none; border-radius: 22px; padding: 16px 18px;
+      cursor: pointer; width: 100%; text-align: left;
       box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-      position: relative;
-      overflow: hidden;
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-
-    .big-btn::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: rgba(255,255,255,0);
-      transition: background 0.15s;
-      border-radius: inherit;
-    }
-
     .big-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.12); }
-    .big-btn:hover::after { background: rgba(255,255,255,0.15); }
-    .big-btn:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-
+    .big-btn:active { transform: scale(0.97); }
     .big-btn.azul    { background: var(--azul-bg); }
     .big-btn.verde   { background: var(--verde-bg); }
     .big-btn.naranja { background: var(--naranja-bg); }
+    .big-btn.lila    { background: var(--lila-bg); }
 
-    /* Animación escalonada */
-    .big-btn:nth-child(1) { animation: fadeUp 0.45s 0.15s ease both; }
-    .big-btn:nth-child(2) { animation: fadeUp 0.45s 0.25s ease both; }
-    .big-btn:nth-child(3) { animation: fadeUp 0.45s 0.35s ease both; }
+    .btn-list .big-btn:nth-child(1) { animation: fadeUp 0.4s 0.15s ease both; }
+    .btn-list .big-btn:nth-child(2) { animation: fadeUp 0.4s 0.22s ease both; }
+    .btn-list .big-btn:nth-child(3) { animation: fadeUp 0.4s 0.29s ease both; }
+    .btn-list .big-btn:nth-child(4) { animation: fadeUp 0.4s 0.36s ease both; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
 
-    /* Icono cuadrado */
     .icon-box {
-      width: 80px;
-      height: 80px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 72px; height: 72px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-
-    .icon-box svg {
-      width: 44px;
-      height: 44px;
-    }
-
+    .icon-box svg { width: 40px; height: 40px; }
     .azul    .icon-box { background: var(--azul-icon); }
     .verde   .icon-box { background: var(--verde-icon); }
     .naranja .icon-box { background: var(--naranja-icon); }
+    .lila    .icon-box { background: var(--lila-icon); }
 
-    /* Texto del botón */
     .btn-text { flex: 1; }
+    .btn-label { font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .btn-sub   { font-size: 13px; font-weight: 600; margin-top: 3px; opacity: 0.72; }
+    .azul .btn-label, .azul .btn-sub       { color: var(--azul-text); }
+    .verde .btn-label, .verde .btn-sub     { color: var(--verde-text); }
+    .naranja .btn-label, .naranja .btn-sub { color: var(--naranja-text); }
+    .lila .btn-label, .lila .btn-sub       { color: var(--lila-text); }
 
-    .btn-label {
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.2;
+    .chevron { width: 24px; height: 24px; opacity: 0.3; flex-shrink: 0; }
+
+    /* ─── HEADER interior ─── */
+    .page-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 4px;
     }
-
-    .btn-sub {
-      font-size: 14px;
-      font-weight: 600;
-      margin-top: 4px;
-      opacity: 0.75;
-    }
-
-    .azul    .btn-label, .azul    .btn-sub    { color: var(--azul-text); }
-    .verde   .btn-label, .verde   .btn-sub    { color: var(--verde-text); }
-    .naranja .btn-label, .naranja .btn-sub    { color: var(--naranja-text); }
-
-    /* Chevron */
-    .chevron {
-      width: 28px;
-      height: 28px;
-      opacity: 0.35;
+    .back-btn {
+      background: none; border: none; cursor: pointer;
+      width: 42px; height: 42px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.06);
+      transition: background 0.15s;
       flex-shrink: 0;
     }
+    .back-btn:hover { background: rgba(0,0,0,0.12); }
+    .back-btn svg { width: 22px; height: 22px; }
+    .page-title { font-size: 26px; font-weight: 800; color: #1a1a1a; }
 
-    /* ── Modal de confirmación ── */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
+    /* ─── FOTOS ─── */
+    .photo-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
     }
-    .modal-overlay.visible {
-      opacity: 1;
-      pointer-events: all;
+    .photo-card {
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      cursor: pointer; transition: transform 0.15s;
+      background: #ddd;
     }
-    .modal {
-      background: #FAF8F4;
-      border-radius: 28px;
-      padding: 32px 28px 24px;
-      width: 320px;
-      text-align: center;
-      transform: scale(0.92);
-      transition: transform 0.2s ease;
+    .photo-card:hover { transform: scale(1.02); }
+    .photo-card img { width: 100%; height: 130px; object-fit: cover; display: block; }
+    .photo-caption {
+      background: white; padding: 8px 10px;
+      font-size: 13px; font-weight: 700; color: #333; text-align: center;
     }
-    .modal-overlay.visible .modal { transform: scale(1); }
-    .modal-icon { font-size: 52px; margin-bottom: 12px; }
-    .modal-title { font-size: 24px; font-weight: 800; color: #1a1a1a; margin-bottom: 8px; }
-    .modal-sub { font-size: 15px; color: #6A6A6A; font-weight: 600; margin-bottom: 24px; }
-    .modal-close {
-      background: #EEF4FB;
-      color: #1B4A78;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 28px;
-      font-family: 'Nunito', sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
-      width: 100%;
-      transition: background 0.15s;
+    .photo-placeholder {
+      width: 100%; height: 130px;
+      background: linear-gradient(135deg, #e0e0e0 25%, #f5f5f5 50%, #e0e0e0 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; color: #aaa; font-size: 12px; font-weight: 700;
     }
-    .modal-close:hover { background: #D6EAF8; }
+    .photo-placeholder svg { width: 36px; height: 36px; opacity: 0.4; }
 
-    /* Responsive: pantalla real sin marco de móvil */
+    /* ─── MÚSICA ─── */
+    .song-card {
+      display: flex; align-items: center; gap: 14px;
+      background: white; border-radius: 18px; padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07); cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      border: 2px solid transparent;
+    }
+    .song-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+    .song-card.playing { border-color: var(--verde-icon); background: #F0FBF4; }
+    .song-emoji { font-size: 36px; flex-shrink: 0; }
+    .song-info { flex: 1; }
+    .song-title { font-size: 17px; font-weight: 800; color: #1a1a1a; }
+    .song-artist { font-size: 13px; color: #888; font-weight: 600; margin-top: 2px; }
+    .play-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--verde-icon); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 0.12s;
+    }
+    .play-icon:hover { transform: scale(1.1); }
+    .play-icon svg { width: 18px; height: 18px; }
+    .song-card.playing .play-icon { background: #E74C3C; }
+
+    /* Mini player */
+    .mini-player {
+      background: var(--verde-icon); border-radius: 18px; padding: 14px 18px;
+      color: white; display: none; align-items: center; gap: 12px;
+    }
+    .mini-player.visible { display: flex; }
+    .mini-player-info { flex: 1; }
+    .mini-player-title { font-size: 15px; font-weight: 800; }
+    .mini-player-sub { font-size: 12px; opacity: 0.8; font-weight: 600; }
+    .mini-stop {
+      background: rgba(255,255,255,0.25); border: none; border-radius: 10px;
+      color: white; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+      padding: 8px 14px; cursor: pointer;
+    }
+
+    /* ─── CONTACTOS ─── */
+    .contact-card {
+      display: flex; align-items: center; gap: 14px;
+      background: white; border-radius: 18px; padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07); cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .contact-card:hover { transform: translateY(-1px); }
+    .avatar {
+      width: 60px; height: 60px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; flex-shrink: 0;
+      color: white;
+    }
+    .contact-info { flex: 1; }
+    .contact-name { font-size: 18px; font-weight: 800; color: #1a1a1a; }
+    .contact-rel  { font-size: 13px; color: #888; font-weight: 600; margin-top: 2px; }
+    .call-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--verde-icon); display: flex; align-items: center; justify-content: center;
+      border: none; cursor: pointer; flex-shrink: 0; transition: transform 0.12s;
+    }
+    .call-btn:hover { transform: scale(1.1); }
+    .call-btn svg { width: 22px; height: 22px; }
+
+    /* ─── RECORDATORIOS ─── */
+    .reminder-card {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: white; border-radius: 18px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .reminder-dot {
+      width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-top: 3px;
+    }
+    .reminder-content { flex: 1; }
+    .reminder-time { font-size: 12px; font-weight: 800; color: #999; text-transform: uppercase; letter-spacing: 0.5px; }
+    .reminder-text { font-size: 18px; font-weight: 800; color: #1a1a1a; margin-top: 2px; line-height: 1.3; }
+    .reminder-sub  { font-size: 13px; color: #888; font-weight: 600; margin-top: 4px; }
+    .reminder-emoji { font-size: 30px; flex-shrink: 0; }
+
+    /* ─── MODAL LLAMADA ─── */
+    .call-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 50; border-radius: 40px;
+    }
+    .call-overlay.visible { display: flex; }
+    .call-modal {
+      background: #FAF8F4; border-radius: 28px; padding: 36px 28px 28px;
+      width: 300px; text-align: center;
+    }
+    .call-avatar-big {
+      width: 90px; height: 90px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; font-weight: 800; color: white;
+      margin: 0 auto 16px;
+    }
+    .call-name { font-size: 26px; font-weight: 800; color: #1a1a1a; }
+    .call-status { font-size: 15px; color: #888; font-weight: 600; margin: 6px 0 28px; }
+    .call-actions { display: flex; gap: 20px; justify-content: center; }
+    .call-end, .call-confirm {
+      width: 70px; height: 70px; border-radius: 50%;
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s;
+    }
+    .call-end     { background: #E74C3C; }
+    .call-confirm { background: var(--verde-icon); }
+    .call-end:hover, .call-confirm:hover { transform: scale(1.08); }
+    .call-end svg, .call-confirm svg { width: 30px; height: 30px; }
+    .call-label { font-size: 11px; font-weight: 700; color: #aaa; margin-top: 8px; }
+
+    /* ─── MODAL FOTO ampliada ─── */
+    .photo-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.85);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 50; border-radius: 40px; padding: 24px;
+    }
+    .photo-overlay.visible { display: flex; }
+    .photo-overlay img { width: 100%; border-radius: 18px; max-height: 400px; object-fit: cover; }
+    .photo-overlay-caption { color: white; font-size: 18px; font-weight: 800; margin-top: 16px; text-align: center; }
+    .photo-overlay-close {
+      margin-top: 20px; background: white; border: none; border-radius: 14px;
+      padding: 14px 32px; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800;
+      cursor: pointer; color: #1a1a1a;
+    }
+
+    /* Responsive */
     @media (max-width: 430px) {
       html, body { background: var(--crema); align-items: flex-start; }
-      .phone {
-        width: 100%;
-        min-height: 100dvh;
-        border-radius: 0;
-        box-shadow: none;
-        padding-top: 56px;
-      }
+      .phone { width: 100%; min-height: 100dvh; border-radius: 0; box-shadow: none; }
       .status-bar { display: none; }
+      .call-overlay, .photo-overlay { border-radius: 0; }
+    }
+
+    /* ─── SECCIÓN: editar datos ─── */
+    .edit-note {
+      background: #FFF9E6; border-radius: 14px; padding: 12px 16px;
+      font-size: 13px; color: #7A6500; font-weight: 600; line-height: 1.5;
+      border-left: 4px solid #F0C000;
     }
   </style>
 </head>
 <body>
 
-<div class="phone" role="main" aria-label="Pantalla principal Mi Día">
+<div class="phone" role="main">
 
-  <!-- Barra de estado decorativa -->
+  <!-- Status bar -->
   <div class="status-bar" aria-hidden="true">
-    <span id="status-time">10:23</span>
+    <span id="status-time">--:--</span>
     <div class="notch"></div>
     <span>📶 🔋</span>
   </div>
 
-  <!-- ── Reloj ── -->
-  <section
-    class="clock-card"
-    aria-label="Reloj y momento del día"
-    aria-live="polite"
-    aria-atomic="true"
-  >
-    <span class="period-icon" id="period-icon" aria-hidden="true">☀️</span>
-    <div class="period-label" id="period-label">Mañana</div>
-    <div class="weekday" id="weekday">Jueves</div>
-    <div class="clock-time" id="clock-time" aria-label="Hora actual">10:23</div>
-    <div class="clock-date" id="clock-date">23 de abril de 2026</div>
-  </section>
+  <!-- ══════════════════════════════════════
+       PANTALLA: HOME
+  ══════════════════════════════════════ -->
+  <div class="screen active" id="screen-home">
+    <section class="clock-card" aria-live="polite" aria-atomic="true" aria-label="Reloj">
+      <span class="period-icon" id="period-icon">☀️</span>
+      <div class="period-label" id="period-label">Mañana</div>
+      <div class="weekday" id="weekday">—</div>
+      <div class="clock-time" id="clock-time">--:--</div>
+      <div class="clock-date" id="clock-date">—</div>
+    </section>
 
-  <!-- Saludo -->
-  <p class="greeting" role="heading" aria-level="1">¿Qué quieres hacer hoy?</p>
+    <p class="greeting">¿Qué quieres hacer hoy?</p>
 
-  <!-- ── Botones ── -->
-  <div class="btn-list" role="list">
+    <div class="btn-list">
+      <button class="big-btn azul" onclick="goTo('screen-fotos')" aria-label="Ver Fotos de familia">
+        <div class="icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <div class="btn-text">
+          <div class="btn-label">Ver Fotos</div>
+          <div class="btn-sub">Familia y recuerdos</div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="#1A5276" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
 
-    <button
-      class="big-btn azul"
-      role="listitem"
-      aria-label="Ver Fotos — Familia y recuerdos"
-      onclick="showModal('📷','Ver Fotos','Aquí verás las fotos de tu familia y tus recuerdos.')"
-    >
-      <div class="icon-box" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="3"/>
-          <circle cx="8.5" cy="8.5" r="1.5"/>
-          <polyline points="21 15 16 10 5 21"/>
-        </svg>
-      </div>
-      <div class="btn-text">
-        <div class="btn-label">Ver Fotos</div>
-        <div class="btn-sub">Familia y recuerdos</div>
-      </div>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </button>
+      <button class="big-btn verde" onclick="goTo('screen-musica')" aria-label="Escuchar Música">
+        <div class="icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <div class="btn-text">
+          <div class="btn-label">Escuchar Música</div>
+          <div class="btn-sub">Canciones favoritas</div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="#145A32" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
 
-    <button
-      class="big-btn verde"
-      role="listitem"
-      aria-label="Escuchar Música — Canciones favoritas"
-      onclick="showModal('🎵','Escuchar Música','Aquí podrás escuchar tus canciones y melodías favoritas.')"
-    >
-      <div class="icon-box" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18V5l12-2v13"/>
-          <circle cx="6" cy="18" r="3"/>
-          <circle cx="18" cy="16" r="3"/>
-        </svg>
-      </div>
-      <div class="btn-text">
-        <div class="btn-label">Escuchar Música</div>
-        <div class="btn-sub">Canciones favoritas</div>
-      </div>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </button>
+      <button class="big-btn naranja" onclick="goTo('screen-contactos')" aria-label="Llamar a Familia">
+        <div class="icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/>
+          </svg>
+        </div>
+        <div class="btn-text">
+          <div class="btn-label">Llamar a Familia</div>
+          <div class="btn-sub">Contactos cercanos</div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="#784212" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
 
-    <button
-      class="big-btn naranja"
-      role="listitem"
-      aria-label="Llamar a Familia — Contactos cercanos"
-      onclick="showModal('📞','Llamar a Familia','Aquí podrás llamar a las personas que más quieres.')"
-    >
-      <div class="icon-box" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/>
-        </svg>
-      </div>
-      <div class="btn-text">
-        <div class="btn-label">Llamar a Familia</div>
-        <div class="btn-sub">Contactos cercanos</div>
-      </div>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </button>
-
+      <button class="big-btn lila" onclick="goTo('screen-recordatorios')" aria-label="Ver Recordatorios del día">
+        <div class="icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </div>
+        <div class="btn-text">
+          <div class="btn-label">Mi Día</div>
+          <div class="btn-sub">Medicinas y avisos</div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="#4A148C" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
   </div>
-</div>
 
-<!-- ── Modal ── -->
-<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal">
-    <div class="modal-icon" id="modal-icon" aria-hidden="true">📷</div>
-    <div class="modal-title" id="modal-title">Ver Fotos</div>
-    <p class="modal-sub" id="modal-sub">Esta sección estará disponible pronto.</p>
-    <button class="modal-close" onclick="closeModal()" aria-label="Volver a la pantalla principal">
-      ← Volver
-    </button>
+  <!-- ══════════════════════════════════════
+       PANTALLA: FOTOS
+  ══════════════════════════════════════ -->
+  <div class="screen" id="screen-fotos">
+    <div class="page-header">
+      <button class="back-btn" onclick="goTo('screen-home')" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="page-title">📷 Nuestras Fotos</h1>
+    </div>
+
+    <div class="edit-note">
+      ✏️ <strong>Para añadir fotos:</strong> abre este archivo HTML en un editor de texto (Notepad, TextEdit) y busca la sección <code>FOTOS</code>. Cambia las URLs de imagen o los nombres.
+    </div>
+
+    <!-- ══ EDITA AQUÍ TUS FOTOS ══
+         Cambia "src" por la ruta a tu foto, ej: src="fotos/maria.jpg"
+         Cambia el texto del caption con el nombre real
+    ═══════════════════════════════ -->
+    <div class="photo-grid" id="photo-grid">
+
+      <div class="photo-card" onclick="openPhoto(this)" data-caption="María, mi hija">
+        <div class="photo-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>María, mi hija</span>
+        </div>
+        <div class="photo-caption">María, mi hija</div>
+      </div>
+
+      <div class="photo-card" onclick="openPhoto(this)" data-caption="Carlos, mi hijo">
+        <div class="photo-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Carlos, mi hijo</span>
+        </div>
+        <div class="photo-caption">Carlos, mi hijo</div>
+      </div>
+
+      <div class="photo-card" onclick="openPhoto(this)" data-caption="Los nietos">
+        <div class="photo-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Los nietos</span>
+        </div>
+        <div class="photo-caption">Los nietos</div>
+      </div>
+
+      <div class="photo-card" onclick="openPhoto(this)" data-caption="Nuestra casa">
+        <div class="photo-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Nuestra casa</span>
+        </div>
+        <div class="photo-caption">Nuestra casa</div>
+      </div>
+
+    </div>
   </div>
-</div>
+
+  <!-- ══════════════════════════════════════
+       PANTALLA: MÚSICA
+  ══════════════════════════════════════ -->
+  <div class="screen" id="screen-musica">
+    <div class="page-header">
+      <button class="back-btn" onclick="goTo('screen-home')" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="page-title">🎵 Canciones</h1>
+    </div>
+
+    <div class="edit-note">
+      ✏️ <strong>Para añadir canciones:</strong> busca la sección <code>MÚSICA</code> en el código y añade más bloques <code>song-card</code>. Puedes enlazar archivos MP3 locales.
+    </div>
+
+    <div class="mini-player" id="mini-player">
+      <span style="font-size:28px">🎶</span>
+      <div class="mini-player-info">
+        <div class="mini-player-title" id="now-playing-title">—</div>
+        <div class="mini-player-sub">Reproduciendo ahora</div>
+      </div>
+      <button class="mini-stop" onclick="stopMusic()">■ Parar</button>
+    </div>
+
+    <!-- ══ EDITA AQUÍ TUS CANCIONES ══
+         Cambia el emoji, título y artista.
+         Para MP3 real: añade data-src="canciones/nombre.mp3"
+    ═══════════════════════════════════ -->
+    <div style="display:flex; flex-direction:column; gap:10px;" id="song-list">
+
+      <div class="song-card" onclick="toggleSong(this, 'Bésame Mucho', 'Consuelo Velázquez')">
+        <span class="song-emoji">🌹</span>
+        <div class="song-info">
+          <div class="song-title">Bésame Mucho</div>
+          <div class="song-artist">Consuelo Velázquez</div>
+        </div>
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+
+      <div class="song-card" onclick="toggleSong(this, 'Gracias a la Vida', 'Violeta Parra')">
+        <span class="song-emoji">🌿</span>
+        <div class="song-info">
+          <div class="song-title">Gracias a la Vida</div>
+          <div class="song-artist">Violeta Parra</div>
+        </div>
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+
+      <div class="song-card" onclick="toggleSong(this, 'La Bamba', 'Ritchie Valens')">
+        <span class="song-emoji">🎸</span>
+        <div class="song-info">
+          <div class="song-title">La Bamba</div>
+          <div class="song-artist">Ritchie Valens</div>
+        </div>
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+
+      <div class="song-card" onclick="toggleSong(this, 'Cucurrucucú Paloma', 'Tomás Méndez')">
+        <span class="song-emoji">🕊️</span>
+        <div class="song-info">
+          <div class="song-title">Cucurrucucú Paloma</div>
+          <div class="song-artist">Tomás Méndez</div>
+        </div>
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+
+      <div class="song-card" onclick="toggleSong(this, 'El Reloj', 'Roberto Cantoral')">
+        <span class="song-emoji">🕰️</span>
+        <div class="song-info">
+          <div class="song-title">El Reloj</div>
+          <div class="song-artist">Roberto Cantoral</div>
+        </div>
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANTALLA: CONTACTOS
+  ══════════════════════════════════════ -->
+  <div class="screen" id="screen-contactos">
+    <div class="page-header">
+      <button class="back-btn" onclick="goTo('screen-home')" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="page-title">📞 Familia</h1>
+    </div>
+
+    <div class="edit-note">
+      ✏️ <strong>Para añadir contactos:</strong> busca la sección <code>CONTACTOS</code> y edita nombre, relación, teléfono e iniciales. El color del avatar se puede cambiar también.
+    </div>
+
+    <!-- ══ EDITA AQUÍ TUS CONTACTOS ══
+         initials = primeras letras del nombre
+         data-phone = número real (se abrirá la app de teléfono)
+         style background en .avatar = color del círculo
+    ═══════════════════════════════════ -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+
+      <div class="contact-card" onclick="callContact('María García', 'HI', '#2E86C1', '+34 612 000 001')">
+        <div class="avatar" style="background:#2E86C1">MG</div>
+        <div class="contact-info">
+          <div class="contact-name">María García</div>
+          <div class="contact-rel">Hija mayor 💙</div>
+        </div>
+        <button class="call-btn" aria-label="Llamar a María">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+        </button>
+      </div>
+
+      <div class="contact-card" onclick="callContact('Carlos García', 'HI', '#1E8449', '+34 612 000 002')">
+        <div class="avatar" style="background:#1E8449">CG</div>
+        <div class="contact-info">
+          <div class="contact-name">Carlos García</div>
+          <div class="contact-rel">Hijo 💚</div>
+        </div>
+        <button class="call-btn" aria-label="Llamar a Carlos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+        </button>
+      </div>
+
+      <div class="contact-card" onclick="callContact('Dra. López', 'DR', '#D35400', '+34 612 000 003')">
+        <div class="avatar" style="background:#D35400">DL</div>
+        <div class="contact-info">
+          <div class="contact-name">Dra. López</div>
+          <div class="contact-rel">Mi médica 🏥</div>
+        </div>
+        <button class="call-btn" aria-label="Llamar a la Dra. López">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+        </button>
+      </div>
+
+      <div class="contact-card" onclick="callContact('Ana, la cuidadora', 'AC', '#6A1B9A', '+34 612 000 004')">
+        <div class="avatar" style="background:#6A1B9A">AC</div>
+        <div class="contact-info">
+          <div class="contact-name">Ana, la cuidadora</div>
+          <div class="contact-rel">Cuidadora 💜</div>
+        </div>
+        <button class="call-btn" aria-label="Llamar a Ana">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANTALLA: RECORDATORIOS
+  ══════════════════════════════════════ -->
+  <div class="screen" id="screen-recordatorios">
+    <div class="page-header">
+      <button class="back-btn" onclick="goTo('screen-home')" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="page-title">🔔 Mi Día</h1>
+    </div>
+
+    <div class="edit-note">
+      ✏️ <strong>Para editar avisos:</strong> busca la sección <code>RECORDATORIOS</code> y cambia la hora, el texto y el emoji de cada tarjeta.
+    </div>
+
+    <!-- ══ EDITA AQUÍ TUS RECORDATORIOS ══
+         Cambia la hora, el texto, el emoji y el color del punto
+    ═══════════════════════════════════════ -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+
+      <div class="reminder-card">
+        <div class="reminder-dot" style="background:#2E86C1"></div>
+        <div class="reminder-content">
+          <div class="reminder-time">8:00 de la mañana</div>
+          <div class="reminder-text">Tomar pastilla azul</div>
+          <div class="reminder-sub">Con un vaso de agua</div>
+        </div>
+        <span class="reminder-emoji">💊</span>
+      </div>
+
+      <div class="reminder-card">
+        <div class="reminder-dot" style="background:#1E8449"></div>
+        <div class="reminder-content">
+          <div class="reminder-time">9:30 de la mañana</div>
+          <div class="reminder-text">Desayuno</div>
+          <div class="reminder-sub">Leche con cereales</div>
+        </div>
+        <span class="reminder-emoji">🥣</span>
+      </div>
+
+      <div class="reminder-card">
+        <div class="reminder-dot" style="background:#D35400"></div>
+        <div class="reminder-content">
+          <div class="reminder-time">11:00 de la mañana</div>
+          <div class="reminder-text">Paseo por el parque</div>
+          <div class="reminder-sub">Con María o Carlos</div>
+        </div>
+        <span class="reminder-emoji">🌳</span>
+      </div>
+
+      <div class="reminder-card">
+        <div class="reminder-dot" style="background:#2E86C1"></div>
+        <div class="reminder-content">
+          <div class="reminder-time">2:00 de la tarde</div>
+          <div class="reminder-text">Tomar pastilla roja</div>
+          <div class="reminder-sub">Después de comer</div>
+        </div>
+        <span class="reminder-emoji">💊</span>
+      </div>
+
+      <div class="reminder-card">
+        <div class="reminder-dot" style="background:#6A1B9A"></div>
+        <div class="reminder-content">
+          <div class="reminder-time">5:00 de la tarde</div>
+          <div class="reminder-text">Llamar a María</div>
+          <div class="reminder-sub">Para charlar un rato</div>
+        </div>
+        <span class="reminder-emoji">📞</span>
+      </div>
+
+      <div class="reminder-card">
+        <div class="reminder-dot" style="background:#1E8449"></div>
+        <div class="reminder-content">
+          <div class="reminder-time">9:00 de la noche</div>
+          <div class="reminder-text">Hora de descansar</div>
+          <div class="reminder-sub">Buenas noches 🌙</div>
+        </div>
+        <span class="reminder-emoji">🛏️</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Modal Llamada ── -->
+  <div class="call-overlay" id="call-overlay" role="dialog" aria-modal="true">
+    <div class="call-modal">
+      <div class="call-avatar-big" id="call-avatar">MG</div>
+      <div class="call-name" id="call-name">—</div>
+      <div class="call-status">¿Quieres llamar?</div>
+      <div class="call-actions">
+        <div style="text-align:center">
+          <button class="call-end" onclick="closeCall()" aria-label="Cancelar llamada">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <div class="call-label">Cancelar</div>
+        </div>
+        <div style="text-align:center">
+          <button class="call-confirm" id="call-confirm-btn" aria-label="Confirmar llamada">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+          </button>
+          <div class="call-label">Llamar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal Foto ampliada ── -->
+  <div class="photo-overlay" id="photo-overlay" role="dialog" aria-modal="true">
+    <img id="photo-big" src="" alt="" />
+    <div class="photo-overlay-caption" id="photo-big-caption"></div>
+    <button class="photo-overlay-close" onclick="closePhoto()">← Volver</button>
+  </div>
+
+</div><!-- /phone -->
 
 <script>
-  const DIAS   = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-  const MESES  = ['enero','febrero','marzo','abril','mayo','junio','julio',
-                  'agosto','septiembre','octubre','noviembre','diciembre'];
+  /* ── RELOJ ── */
+  const DIAS  = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
   function updateClock() {
     const now = new Date();
-    const h   = now.getHours();
-    const m   = String(now.getMinutes()).padStart(2,'0');
-    const hh  = String(h).padStart(2,'0');
-
+    const h = now.getHours(), m = String(now.getMinutes()).padStart(2,'0');
+    const hh = String(h).padStart(2,'0');
     const period = h >= 6 && h < 14 ? ['Mañana','☀️']
                  : h >= 14 && h < 21 ? ['Tarde','🌤️']
                  : ['Noche','🌙'];
-
-    document.getElementById('clock-time').textContent    = `${hh}:${m}`;
-    document.getElementById('status-time').textContent   = `${hh}:${m}`;
-    document.getElementById('period-label').textContent  = period[0];
-    document.getElementById('period-icon').textContent   = period[1];
-    document.getElementById('weekday').textContent       = DIAS[now.getDay()];
-    document.getElementById('clock-date').textContent    =
-      `${now.getDate()} de ${MESES[now.getMonth()]} de ${now.getFullYear()}`;
+    document.getElementById('clock-time').textContent   = `${hh}:${m}`;
+    document.getElementById('status-time').textContent  = `${hh}:${m}`;
+    document.getElementById('period-label').textContent = period[0];
+    document.getElementById('period-icon').textContent  = period[1];
+    document.getElementById('weekday').textContent      = DIAS[now.getDay()];
+    document.getElementById('clock-date').textContent   = `${now.getDate()} de ${MESES[now.getMonth()]} de ${now.getFullYear()}`;
   }
-
   updateClock();
-  setInterval(updateClock, 30_000);
+  setInterval(updateClock, 30000);
 
-  function showModal(icon, title, sub) {
-    document.getElementById('modal-icon').textContent = icon;
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-sub').textContent = sub;
-    const overlay = document.getElementById('modal');
+  /* ── NAVEGACIÓN ── */
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById(id).scrollTop = 0;
+  }
+
+  /* ── MÚSICA ── */
+  let currentSong = null;
+  let audioObj = null;
+
+  function toggleSong(card, title, artist) {
+    const wasPlaying = card.classList.contains('playing');
+    document.querySelectorAll('.song-card').forEach(c => {
+      c.classList.remove('playing');
+      c.querySelector('.play-icon svg').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+    });
+    if (audioObj) { audioObj.pause(); audioObj = null; }
+
+    if (!wasPlaying) {
+      card.classList.add('playing');
+      card.querySelector('.play-icon svg').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      document.getElementById('now-playing-title').textContent = title;
+      document.getElementById('mini-player').classList.add('visible');
+
+      // Si la canción tiene data-src (archivo MP3 real), lo reproduce
+      const src = card.dataset.src;
+      if (src) {
+        audioObj = new Audio(src);
+        audioObj.play().catch(() => {});
+        audioObj.onended = () => stopMusic();
+      }
+    } else {
+      document.getElementById('mini-player').classList.remove('visible');
+    }
+  }
+
+  function stopMusic() {
+    if (audioObj) { audioObj.pause(); audioObj = null; }
+    document.querySelectorAll('.song-card').forEach(c => {
+      c.classList.remove('playing');
+      c.querySelector('.play-icon svg').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+    });
+    document.getElementById('mini-player').classList.remove('visible');
+  }
+
+  /* ── LLAMADAS ── */
+  let pendingPhone = '';
+
+  function callContact(name, initials, color, phone) {
+    pendingPhone = phone;
+    document.getElementById('call-name').textContent = name;
+    const av = document.getElementById('call-avatar');
+    av.textContent = initials;
+    av.style.background = color;
+    document.getElementById('call-overlay').classList.add('visible');
+    document.getElementById('call-confirm-btn').onclick = () => {
+      window.location.href = 'tel:' + pendingPhone;
+      closeCall();
+    };
+  }
+
+  function closeCall() {
+    document.getElementById('call-overlay').classList.remove('visible');
+  }
+
+  /* ── FOTOS ── */
+  function openPhoto(card) {
+    const caption = card.dataset.caption || '';
+    const img = card.querySelector('img');
+    const overlay = document.getElementById('photo-overlay');
+    const bigImg  = document.getElementById('photo-big');
+
+    if (img) {
+      bigImg.src = img.src;
+      bigImg.alt = caption;
+      bigImg.style.display = 'block';
+    } else {
+      bigImg.style.display = 'none';
+    }
+    document.getElementById('photo-big-caption').textContent = caption;
     overlay.classList.add('visible');
-    overlay.querySelector('.modal-close').focus();
   }
 
-  function closeModal() {
-    document.getElementById('modal').classList.remove('visible');
+  function closePhoto() {
+    document.getElementById('photo-overlay').classList.remove('visible');
   }
 
-  document.getElementById('modal').addEventListener('click', function(e) {
-    if (e.target === this) closeModal();
-  });
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeModal();
+  /* Cerrar modales con Escape */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeCall(); closePhoto(); }
   });
 </script>
 </body>
