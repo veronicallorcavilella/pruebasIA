@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mi Día — App Alzheimer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --crema: #FAF8F4;
+      --azul-bg: #D6EAF8;
+      --azul-icon: #2E86C1;
+      --azul-text: #1A5276;
+      --verde-bg: #D5F5E3;
+      --verde-icon: #1E8449;
+      --verde-text: #145A32;
+      --naranja-bg: #FDEBD0;
+      --naranja-icon: #D35400;
+      --naranja-text: #784212;
+      --reloj-bg: #EEF4FB;
+      --reloj-primary: #0D2E4E;
+      --reloj-secondary: #1B4A78;
+      --reloj-muted: #2C6FAC;
+    }
+
+    html, body {
+      height: 100%;
+      background: #E8E4DC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* ── Contenedor tipo móvil ── */
+    .phone {
+      width: 390px;
+      min-height: 780px;
+      background: var(--crema);
+      border-radius: 40px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 48px 22px 36px;
+      gap: 16px;
+      position: relative;
+    }
+
+    /* Barra de estado simulada */
+    .status-bar {
+      position: absolute;
+      top: 14px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 28px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--reloj-secondary);
+      opacity: 0.7;
+    }
+    .status-bar .notch {
+      width: 100px;
+      height: 20px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      top: -4px;
+    }
+
+    /* ── Bloque Reloj ── */
+    .clock-card {
+      background: var(--reloj-bg);
+      border-radius: 24px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    .period-icon {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 4px;
+      display: block;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .period-label {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--reloj-secondary);
+      letter-spacing: -0.5px;
+    }
+
+    .weekday {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--reloj-muted);
+      margin-top: 2px;
+    }
+
+    .clock-time {
+      font-size: 64px;
+      font-weight: 800;
+      color: var(--reloj-primary);
+      letter-spacing: 2px;
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+
+    .clock-date {
+      font-size: 15px;
+      color: var(--reloj-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* ── Saludo ── */
+    .greeting {
+      font-size: 19px;
+      color: #7A7065;
+      text-align: center;
+      font-weight: 600;
+      animation: fadeDown 0.5s 0.1s ease both;
+    }
+
+    /* ── Botones grandes ── */
+    .btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .big-btn {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border: none;
+      border-radius: 22px;
+      padding: 18px 20px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .big-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.15s;
+      border-radius: inherit;
+    }
+
+    .big-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.12); }
+    .big-btn:hover::after { background: rgba(255,255,255,0.15); }
+    .big-btn:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+    .big-btn.azul    { background: var(--azul-bg); }
+    .big-btn.verde   { background: var(--verde-bg); }
+    .big-btn.naranja { background: var(--naranja-bg); }
+
+    /* Animación escalonada */
+    .big-btn:nth-child(1) { animation: fadeUp 0.45s 0.15s ease both; }
+    .big-btn:nth-child(2) { animation: fadeUp 0.45s 0.25s ease both; }
+    .big-btn:nth-child(3) { animation: fadeUp 0.45s 0.35s ease both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Icono cuadrado */
+    .icon-box {
+      width: 80px;
+      height: 80px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-box svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    .azul    .icon-box { background: var(--azul-icon); }
+    .verde   .icon-box { background: var(--verde-icon); }
+    .naranja .icon-box { background: var(--naranja-icon); }
+
+    /* Texto del botón */
+    .btn-text { flex: 1; }
+
+    .btn-label {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .btn-sub {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 4px;
+      opacity: 0.75;
+    }
+
+    .azul    .btn-label, .azul    .btn-sub    { color: var(--azul-text); }
+    .verde   .btn-label, .verde   .btn-sub    { color: var(--verde-text); }
+    .naranja .btn-label, .naranja .btn-sub    { color: var(--naranja-text); }
+
+    /* Chevron */
+    .chevron {
+      width: 28px;
+      height: 28px;
+      opacity: 0.35;
+      flex-shrink: 0;
+    }
+
+    /* ── Modal de confirmación ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: #FAF8F4;
+      border-radius: 28px;
+      padding: 32px 28px 24px;
+      width: 320px;
+      text-align: center;
+      transform: scale(0.92);
+      transition: transform 0.2s ease;
+    }
+    .modal-overlay.visible .modal { transform: scale(1); }
+    .modal-icon { font-size: 52px; margin-bottom: 12px; }
+    .modal-title { font-size: 24px; font-weight: 800; color: #1a1a1a; margin-bottom: 8px; }
+    .modal-sub { font-size: 15px; color: #6A6A6A; font-weight: 600; margin-bottom: 24px; }
+    .modal-close {
+      background: #EEF4FB;
+      color: #1B4A78;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 28px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: #D6EAF8; }
+
+    /* Responsive: pantalla real sin marco de móvil */
+    @media (max-width: 430px) {
+      html, body { background: var(--crema); align-items: flex-start; }
+      .phone {
+        width: 100%;
+        min-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+        padding-top: 56px;
+      }
+      .status-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone" role="main" aria-label="Pantalla principal Mi Día">
+
+  <!-- Barra de estado decorativa -->
+  <div class="status-bar" aria-hidden="true">
+    <span id="status-time">10:23</span>
+    <div class="notch"></div>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- ── Reloj ── -->
+  <section
+    class="clock-card"
+    aria-label="Reloj y momento del día"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <span class="period-icon" id="period-icon" aria-hidden="true">☀️</span>
+    <div class="period-label" id="period-label">Mañana</div>
+    <div class="weekday" id="weekday">Jueves</div>
+    <div class="clock-time" id="clock-time" aria-label="Hora actual">10:23</div>
+    <div class="clock-date" id="clock-date">23 de abril de 2026</div>
+  </section>
+
+  <!-- Saludo -->
+  <p class="greeting" role="heading" aria-level="1">¿Qué quieres hacer hoy?</p>
+
+  <!-- ── Botones ── -->
+  <div class="btn-list" role="list">
+
+    <button
+      class="big-btn azul"
+      role="listitem"
+      aria-label="Ver Fotos — Familia y recuerdos"
+      onclick="showModal('📷','Ver Fotos','Aquí verás las fotos de tu familia y tus recuerdos.')"
+    >
+      <div class="icon-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+      </div>
+      <div class="btn-text">
+        <div class="btn-label">Ver Fotos</div>
+        <div class="btn-sub">Familia y recuerdos</div>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+
+    <button
+      class="big-btn verde"
+      role="listitem"
+      aria-label="Escuchar Música — Canciones favoritas"
+      onclick="showModal('🎵','Escuchar Música','Aquí podrás escuchar tus canciones y melodías favoritas.')"
+    >
+      <div class="icon-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
+        </svg>
+      </div>
+      <div class="btn-text">
+        <div class="btn-label">Escuchar Música</div>
+        <div class="btn-sub">Canciones favoritas</div>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+
+    <button
+      class="big-btn naranja"
+      role="listitem"
+      aria-label="Llamar a Familia — Contactos cercanos"
+      onclick="showModal('📞','Llamar a Familia','Aquí podrás llamar a las personas que más quieres.')"
+    >
+      <div class="icon-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.46 2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.97a16 16 0 0 0 6.06 6.06l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/>
+        </svg>
+      </div>
+      <div class="btn-text">
+        <div class="btn-label">Llamar a Familia</div>
+        <div class="btn-sub">Contactos cercanos</div>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+
+  </div>
+</div>
+
+<!-- ── Modal ── -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-icon" id="modal-icon" aria-hidden="true">📷</div>
+    <div class="modal-title" id="modal-title">Ver Fotos</div>
+    <p class="modal-sub" id="modal-sub">Esta sección estará disponible pronto.</p>
+    <button class="modal-close" onclick="closeModal()" aria-label="Volver a la pantalla principal">
+      ← Volver
+    </button>
+  </div>
+</div>
+
+<script>
+  const DIAS   = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const MESES  = ['enero','febrero','marzo','abril','mayo','junio','julio',
+                  'agosto','septiembre','octubre','noviembre','diciembre'];
+
+  function updateClock() {
+    const now = new Date();
+    const h   = now.getHours();
+    const m   = String(now.getMinutes()).padStart(2,'0');
+    const hh  = String(h).padStart(2,'0');
+
+    const period = h >= 6 && h < 14 ? ['Mañana','☀️']
+                 : h >= 14 && h < 21 ? ['Tarde','🌤️']
+                 : ['Noche','🌙'];
+
+    document.getElementById('clock-time').textContent    = `${hh}:${m}`;
+    document.getElementById('status-time').textContent   = `${hh}:${m}`;
+    document.getElementById('period-label').textContent  = period[0];
+    document.getElementById('period-icon').textContent   = period[1];
+    document.getElementById('weekday').textContent       = DIAS[now.getDay()];
+    document.getElementById('clock-date').textContent    =
+      `${now.getDate()} de ${MESES[now.getMonth()]} de ${now.getFullYear()}`;
+  }
+
+  updateClock();
+  setInterval(updateClock, 30_000);
+
+  function showModal(icon, title, sub) {
+    document.getElementById('modal-icon').textContent = icon;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-sub').textContent = sub;
+    const overlay = document.getElementById('modal');
+    overlay.classList.add('visible');
+    overlay.querySelector('.modal-close').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('visible');
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+</body>
+</html>
